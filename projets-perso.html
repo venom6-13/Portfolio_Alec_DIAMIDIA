@@ -390,6 +390,16 @@ body::after{
           <div class="tags"><span class="tag">Next.js</span><span class="tag">GPT-4o</span><span class="tag">Supabase</span><span class="tag">Vercel</span></div>
         </div>
 
+        <div class="card" id="c6" onclick="openProj('p6')">
+          <div class="c-top"><div class="c-emoji">📈</div>
+            <div class="badges"><span class="bdg b-g">🟢 Déployé</span><span class="bdg b-gh">⌨️ GitHub</span></div>
+          </div>
+          <div class="c-title">Revenue Cockpit</div>
+          <div class="c-sub">Pipeline CRM · 3 rôles, 1 donnée</div>
+          <div class="c-stats"><span class="c-stat">Commercial / RevOps / Direction</span><span class="c-stat">0 dépendance</span></div>
+          <div class="tags"><span class="tag">HubSpot</span><span class="tag">RevOps</span><span class="tag">JavaScript</span><span class="tag">Forecast</span></div>
+        </div>
+
       </div>
     </div>
 
@@ -567,6 +577,31 @@ body::after{
         <div class="d-sec">Ce que ce projet démontre</div>
         <div class="proof-box"><p>Conception produit de bout en bout : problématique terrain → architecture pipeline → grille de scoring → stratégie outreach → présentation jury. <strong>Pensée produit</strong> et <strong>sens business</strong> : ROI calculé, impact quantifié, solution utilisable immédiatement.</p></div>
         <a href="https://github.com/CodeurFort/mirakl-prospector" target="_blank" class="d-link">⌨️ Voir sur GitHub</a>
+      </div>
+
+      <div class="detail" id="p6">
+        <button class="back" onclick="closeProj()">← <span data-i18n="back">Mission Control</span></button>
+        <div class="d-hero"><div class="d-emoji">📈</div>
+          <div>
+            <div class="d-title">Revenue Cockpit — pipeline CRM multi-rôles</div>
+            <div class="d-sub">Une même donnée de pipeline, trois lectures : Commercial, RevOps, Direction</div>
+            <div class="d-badges"><span class="bdg b-g">🟢 Déployé</span><span class="bdg b-gh">⌨️ GitHub</span><span class="tag">HubSpot</span><span class="tag">JavaScript</span><span class="tag">RevOps</span><span class="tag">Forecast</span></div>
+          </div>
+        </div>
+        <div class="d-sec">Contexte</div>
+        <p class="d-text">Un CRM affiche des champs — il ne dit pas <strong>quoi faire maintenant</strong>, ni <strong>ce qui fausse le forecast</strong>. Résultat : l'AE navigue à vue, le RevOps court après la donnée, et la direction prévoit sur un pipeline troué. L'objectif : partir de la même table de deals et la traduire en trois angles de lecture actionnables.</p>
+        <div class="d-sec">Ce que j'ai fait</div>
+        <ul class="d-ul">
+          <li><strong>Vue Commercial</strong> : file de priorités classée par un score combinant montant, probabilité d'étape, anomalies de données et priorité — le deal le plus coûteux à laisser traîner remonte en premier</li>
+          <li><strong>Vue RevOps</strong> : détection des anomalies qui faussent la prévision (propriétaire manquant, clôture absente ou dépassée, montant vide, pas de next step), hiérarchisées et corrigeables en place, avec hygiène par commercial</li>
+          <li><strong>Vue Direction</strong> : atterrissage vs objectif, scénario pondéré ou engagé, répartition par étape, gros deals à sécuriser</li>
+          <li><strong>Fiche détail par deal</strong> : champs commerciaux, prévision (type, proba forecast, montant pondéré), motifs gain/perte, activité, création de tâche</li>
+          <li><strong>Parti pris produit</strong> : aucune écriture directe dans le CRM. Les éditions, notes et tâches s'empilent dans un panier relu en diff <code>avant → après</code>, puis s'exportent en JSON pour une application en masse <strong>validée par un humain</strong></li>
+        </ul>
+        <div class="d-sec">Ce que ce projet démontre</div>
+        <div class="proof-box"><p>Comprendre les trois métiers qui regardent le même pipeline avec des questions différentes, et concevoir une interface qui répond à chacune sans dupliquer la donnée. Côté technique : un seul fichier HTML, zéro dépendance, zéro build. Côté produit : <strong>s'arrêter volontairement au bord de l'écriture CRM</strong> tant que la confiance n'est pas acquise.</p></div>
+        <a href="revenue-cockpit/index.html" target="_blank" class="d-link">🚀 Voir la démo</a>
+        <a href="https://github.com/venom6-13/revenue-cockpit" target="_blank" class="d-link">⌨️ Voir sur GitHub</a>
       </div>
 
     </div>
