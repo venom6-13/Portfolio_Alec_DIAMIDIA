@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Revenue Cockpit · CRM</title>
+<meta name="description" content="Cockpit revenue multi-rôles (Commercial / RevOps / Direction) sur un pipeline CRM. Démo, données fictives.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{box-sizing:border-box;
+    --bg:#f4f4f1;--panel:#ffffff;--panel2:#f8f8f5;--line:#e5e4df;--line2:#efeeea;
+    --ink:#1b1b18;--ink2:#40403a;--muted:#79786f;
+    --accent:#3a5a86;--accent-weak:#edf1f6;
+    --risk:#b24a3b;--risk-weak:#f5ebe8;--warn:#8c6a1f;--warn-weak:#f3eee1;--won:#2d7b56;--won-weak:#e8f1eb;
+    --wrap:1200px;--r:11px;--r2:7px;--r3:5px;--pop:0 10px 34px rgba(25,25,20,.14);font-synthesis:none;}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#131311;--panel:#1b1b18;--panel2:#201f1c;--line:#2c2b27;--line2:#242320;
+    --ink:#ededea;--ink2:#c9c8c2;--muted:#8e8d84;--accent:#8fb0dd;--accent-weak:#232730;
+    --risk:#e07a68;--risk-weak:#2b1d18;--warn:#d7a650;--warn-weak:#2a2415;--won:#5bbd8e;--won-weak:#182620;--pop:0 14px 40px rgba(0,0,0,.5);}}
+  :root[data-theme="dark"]{--bg:#131311;--panel:#1b1b18;--panel2:#201f1c;--line:#2c2b27;--line2:#242320;
+    --ink:#ededea;--ink2:#c9c8c2;--muted:#8e8d84;--accent:#8fb0dd;--accent-weak:#232730;
+    --risk:#e07a68;--risk-weak:#2b1d18;--warn:#d7a650;--warn-weak:#2a2415;--won:#5bbd8e;--won-weak:#182620;--pop:0 14px 40px rgba(0,0,0,.5);}
+  *,*::before,*::after{box-sizing:inherit}
+  html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 150px)}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;font-size:13.5px;line-height:1.5;
+    padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);min-height:100%}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:40}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:-.012em}
+  a{color:inherit}
+
+  header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--panel);border-bottom:1px solid var(--line)}
+  .bar1{display:flex;align-items:center;gap:11px;padding:11px 22px;max-width:var(--wrap);margin:0 auto;width:100%}
+  .logo{width:25px;height:25px;border-radius:7px;background:var(--ink);display:grid;place-items:center;color:var(--panel);font-size:13px;font-weight:700}
+  .bar1 b{font-weight:600;font-size:15px;letter-spacing:-.022em}
+  .live{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+  .live .d{width:6px;height:6px;border-radius:50%;background:var(--won)}
+  .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .whoami{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:8px;padding:3px 5px 3px 11px;background:var(--panel)}
+  .whoami .lab{font-size:11px;color:var(--muted)}
+  .whoami .av{width:20px;height:20px;border-radius:50%;background:var(--accent-weak);color:var(--accent);display:grid;place-items:center;font-size:10px;font-weight:700}
+  .whoami select{border:none;background:transparent;font:inherit;font-weight:600;color:var(--ink);padding:4px 2px;cursor:pointer;outline:none}
+  .chbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 11px;font:inherit;font-weight:500;cursor:pointer;color:var(--ink)}
+  .chbtn:hover{border-color:var(--accent)}
+  .chbtn .cnt{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--line2);color:var(--muted);font-size:11px;font-weight:700;display:grid;place-items:center}
+  .chbtn.active{border-color:var(--accent);color:var(--accent)}.chbtn.active .cnt{background:var(--accent);color:var(--panel)}
+
+  .strip{display:grid;grid-template-columns:repeat(4,1fr);max-width:var(--wrap);margin:0 auto;border-top:1px solid var(--line2)}
+  .kpi{padding:14px 22px 15px;border-right:1px solid var(--line2)}
+  .kpi:last-child{border-right:none}
+  .kpi .lab{color:var(--muted);font-size:11.5px;margin-bottom:5px}
+  .kpi .val{font-weight:700;font-size:23px;font-variant-numeric:tabular-nums;letter-spacing:-.035em;line-height:1}
+  .kpi .sub{font-size:11.5px;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .pos{color:var(--won)}.neg{color:var(--risk)}.war{color:var(--warn)}
+
+  nav{display:flex;gap:4px;padding:10px 22px 0;max-width:var(--wrap);margin:0 auto}
+  nav button{font:inherit;font-weight:600;cursor:pointer;background:transparent;color:var(--muted);border:none;padding:9px 4px;margin-right:12px;position:relative}
+  nav button:hover{color:var(--ink)}nav button .tag{font-size:11px;font-weight:500;opacity:.7;margin-left:5px}
+  nav button[aria-selected="true"]{color:var(--ink)}
+  nav button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:12px;bottom:-1px;height:2px;background:var(--ink)}
+
+  .ctrls{display:flex;align-items:center;gap:10px;padding:11px 22px;border-top:1px solid var(--line2);flex-wrap:wrap;max-width:var(--wrap);margin:0 auto}
+  .ctrls .cl{font-size:11.5px;color:var(--muted)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .segb{font:inherit;font-weight:500;background:transparent;border:none;padding:5px 12px;cursor:pointer;color:var(--muted);border-right:1px solid var(--line)}
+  .segb:last-child{border-right:none}.segb.on{background:var(--accent-weak);color:var(--accent);font-weight:600}
+  .ctrls select{font:inherit;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+  .ctrls .cn{margin-left:auto;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  main{padding:22px;max-width:var(--wrap);margin:0 auto}
+  .focus{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
+  .focus .acc{width:3px;align-self:stretch;border-radius:3px;background:var(--accent)}
+  .focus .txt{flex:1;min-width:0}.focus .t{font-weight:700;font-size:16px;letter-spacing:-.02em;margin-bottom:2px}.focus .d{color:var(--muted);font-size:13px}
+  .lead{margin:0 0 3px;font-size:19px;font-weight:700;letter-spacing:-.025em}
+  .sub{color:var(--muted);font-size:12.5px;margin:0 0 17px;max-width:66ch}
+  .grid2{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.grid2b{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:860px){.grid2,.grid2b{grid-template-columns:1fr}}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+  .phead{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line2)}
+  .phead h3{margin:0;font-size:13px;font-weight:600;letter-spacing:-.01em}.phead .n{color:var(--muted);font-size:11.5px}
+  .phead .act{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+  .pq{display:flex;flex-direction:column}
+  .pqi{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:13px 16px;border-bottom:1px solid var(--line2);align-items:center}
+  .pqi:last-child{border-bottom:none}
+  .pqi .top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+  .pqi .co,td .co,.issue .co{font-weight:600;background:none;border:none;padding:0;cursor:pointer;color:inherit;font-family:inherit;font-size:14px;text-align:left}
+  .pqi .co:hover,td .co:hover,.issue .co:hover{color:var(--accent)}
+  .pqi .amt{font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px}
+  .pqi .reason{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .pqi .fixrow{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pqi .right{display:flex;gap:6px;align-items:center;justify-self:end}
+
+  .chip{display:inline-flex;align-items:center;font-size:11px;padding:2px 7px;border-radius:5px;font-weight:600;background:var(--panel2);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+  .pill.risk{color:var(--risk)}.pill.warn{color:var(--warn)}.pill.won{color:var(--won)}
+  .pill.flag{color:var(--accent);background:var(--accent-weak);padding:2px 8px;border-radius:5px}.pill.flag::before{display:none}
+  .pill.ghost{color:var(--muted)}.pill.ghost::before{display:none}
+  .pri{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600}
+  .pri .dot{width:6px;height:6px;border-radius:50%}
+  .pri.high .dot{background:var(--risk)}.pri.high{color:var(--risk)}
+  .pri.medium .dot{background:var(--warn)}.pri.medium{color:var(--warn)}
+  .pri.low .dot{background:var(--muted)}.pri.low{color:var(--muted)}
+
+  table{width:100%;border-collapse:collapse}.scroll{overflow-x:auto}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line2);font-size:13px;white-space:nowrap}
+  th{color:var(--muted);font-weight:500;font-size:11px;position:sticky;top:0;background:var(--panel);z-index:1}
+  tbody tr:hover{background:var(--panel2)}
+  tr.attn td:first-child{box-shadow:inset 2px 0 0 var(--warn)}tr.crit td:first-child{box-shadow:inset 2px 0 0 var(--risk)}
+  td.amt{font-variant-numeric:tabular-nums;font-weight:500}
+  td .hs{font-size:11px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}td .hs:hover{color:var(--accent);border-color:var(--accent)}
+  tr:last-child td{border-bottom:none}
+
+  select,input,textarea,button.btn{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--r3);padding:6px 9px}
+  textarea{width:100%;resize:vertical;min-height:52px}
+  select:focus,input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  input.cell{min-width:120px;background:transparent;border:1px dashed var(--line)}
+  input.needs,select.needs{border-color:var(--risk);background:var(--risk-weak)}
+  button.btn{cursor:pointer;font-weight:600}button.btn.go{background:var(--accent);border-color:var(--accent);color:#fff}button.btn.go:hover{filter:brightness(1.07)}
+  a.open,button.ic{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--line);border-radius:var(--r3);padding:5px 10px;cursor:pointer;color:var(--ink);font-weight:600;text-decoration:none;font-size:12.5px;font-family:inherit}
+  a.open:hover,button.ic:hover{border-color:var(--accent);color:var(--accent)}
+  button.star{background:transparent;border:none;cursor:pointer;font-size:15px;line-height:1;padding:2px;color:var(--line)}button.star.on{color:var(--accent)}
+
+  .funnel{display:flex;flex-direction:column;padding:9px 8px}
+  .frow{display:grid;grid-template-columns:148px 1fr auto;align-items:center;gap:12px;font-size:12.5px;padding:7px 8px;border-radius:var(--r3)}
+  .bar{height:20px;border-radius:4px;background:color-mix(in srgb,var(--accent) 72%,var(--panel2));min-width:4px}
+  .frow .c{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+  .stats{padding:13px 16px;display:flex;gap:22px;flex-wrap:wrap;border-top:1px solid var(--line2)}
+  .stats .s .k{font-size:11.5px;color:var(--muted)}.stats .s .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+  .gauge{padding:17px}.track{height:10px;border-radius:6px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+  .fill{height:100%;background:var(--accent);transition:width .3s}
+  .gmeta{display:flex;justify-content:space-between;margin-top:9px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .issue{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+  .issue:last-child{border-bottom:none}.issue .co{min-width:132px;font-size:13px}
+  .issue .fix{margin-left:auto;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .empty{padding:26px 16px;color:var(--muted);text-align:center;font-size:12.5px}
+  .road{display:flex;flex-direction:column}
+  .step{display:flex;gap:13px;padding:13px 16px;border-bottom:1px solid var(--line2)}.step:last-child{border-bottom:none}
+  .step .i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:6px}
+  .step .t{font-weight:600;font-size:13px}.step .d{color:var(--muted);font-size:12.5px}
+
+  .backdrop{position:fixed;inset:0;background:rgba(20,20,16,.4);z-index:60;opacity:0;pointer-events:none;transition:opacity .16s}
+  .backdrop.on{opacity:1;pointer-events:auto}
+  .modal{position:fixed;z-index:62;top:50%;left:50%;transform:translate(-50%,-48%);width:min(600px,94vw);max-height:84vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:var(--pop);opacity:0;pointer-events:none;transition:opacity .16s,transform .16s}
+  .modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+  .mhead{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line2)}
+  .mhead h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-.02em}.mhead .x{margin-left:auto;background:transparent;border:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:6px}.mhead .x:hover{background:var(--panel2);color:var(--ink)}
+  .mbody{overflow:auto;padding:4px 0}
+  .ch{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--line2)}.ch:last-child{border-bottom:none}
+  .ch .co{font-weight:600;min-width:110px}.ch .diff{color:var(--muted);font-size:12.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ch .diff .to{color:var(--ink);font-weight:600}
+  .ch .fld{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+  .ch .rm{margin-left:auto;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:12.5px;padding:4px 7px;border-radius:6px}.ch .rm:hover{background:var(--risk-weak);color:var(--risk)}
+  .mfoot{display:flex;align-items:center;gap:10px;padding:14px 18px;border-top:1px solid var(--line2)}
+  .mfoot .note{font-size:11.5px;color:var(--muted);flex:1}
+  .mfoot button{font:inherit;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}.mfoot button.primary{background:var(--accent);border-color:var(--accent);color:#fff}.mfoot button:hover{filter:brightness(1.04)}
+
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,97vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:var(--pop);z-index:62;transform:translateX(102%);transition:transform .2s;display:flex;flex-direction:column}
+  .drawer.on{transform:none}
+  .dhead{padding:17px 18px;border-bottom:1px solid var(--line2);display:flex;align-items:flex-start;gap:10px}
+  .dhead .dt{flex:1;min-width:0}.dhead .dname{font-size:17px;font-weight:700;letter-spacing:-.025em}
+  .dhead .dmeta{color:var(--muted);font-size:12.5px;margin-top:4px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .dhead .x{background:transparent;border:none;font-size:20px;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:6px}.dhead .x:hover{background:var(--panel2);color:var(--ink)}
+  .dbody{overflow:auto;padding:4px 0 24px}
+  .dsec{padding:14px 18px 6px}.dsec h4{margin:0 0 9px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .drow{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;padding:6px 0}
+  .drow>.dk{font-size:12.5px;color:var(--muted)}
+  .drow .dv{min-width:0}.drow .dv input,.drow .dv select{width:100%}
+  .drow.ro .dv{font-weight:600;font-variant-numeric:tabular-nums}
+  .dnote{padding:10px 0 2px}
+  .dsep{height:1px;background:var(--line2);margin:8px 0}
+
+  .foot{max-width:var(--wrap);margin:10px auto 36px;padding:0 22px;color:var(--muted);font-size:11.5px;line-height:1.65}
+  .foot code{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:var(--panel2);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+  #toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:9px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:560px){.strip{grid-template-columns:1fr 1fr}.kpi:nth-child(2){border-right:none}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line2)}nav button .tag{display:none}.frow{grid-template-columns:100px 1fr auto}.whoami .lab{display:none}.live{display:none}.drow{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-role="sales">
+<header>
+  <div class="bar1"><span class="logo" aria-hidden="true">R</span><b>Revenue Cockpit</b>
+    <span class="live"><span class="d"></span>Démo · données fictives</span>
+    <div class="right">
+      <div class="whoami"><span class="lab">Commercial</span><span class="av" id="av">A</span><select id="ownerSel" aria-label="Commercial"></select></div>
+      <button class="chbtn" id="chbtn">Modifications <span class="cnt" id="chcnt">0</span></button>
+    </div>
+  </div>
+  <div class="strip" id="strip"></div>
+  <nav id="nav" role="tablist">
+    <button role="tab" data-action="role" data-id="sales" aria-selected="true">Commercial <span class="tag">pipeline</span></button>
+    <button role="tab" data-action="role" data-id="admin" aria-selected="false">RevOps <span class="tag">hygiène</span></button>
+    <button role="tab" data-action="role" data-id="ceo" aria-selected="false">Direction <span class="tag">forecast</span></button>
+  </nav>
+  <div class="ctrls" id="ctrls"></div>
+</header>
+<main id="main"></main>
+<p class="foot" id="foot"></p>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Modifications en attente">
+  <div class="mhead"><h3>Modifications en attente</h3><button class="x" id="mx" aria-label="Fermer">×</button></div>
+  <div class="mbody" id="mbody"></div>
+  <div class="mfoot"><span class="note">Ces changements n’écrivent pas dans le CRM. Exporte le lot pour l’appliquer en masse.</span>
+    <button id="clearAll">Tout effacer</button><button class="primary" id="copyAll">Copier le lot</button></div>
+</div>
+<aside class="drawer" id="drawer" aria-label="Détail du deal"></aside>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var DAY=86400000, today=new Date(); today.setHours(0,0,0,0);
+  function daysTo(iso){ if(!iso) return null; return Math.round((new Date(iso+"T00:00:00")-today)/DAY); }
+  var PORTAL="00000000";
+  function REC(id){ return "https://app.hubspot.com/contacts/"+PORTAL+"/record/0-3/"+id; }
+
+  var STAGES=[{id:"appointmentscheduled",label:"Discovery",prob:.2,open:true},{id:"qualifiedtobuy",label:"Qualifié",prob:.4,open:true},
+    {id:"presentationscheduled",label:"Décideur acquis",prob:.6,open:true},{id:"contractsent",label:"Contrat envoyé",prob:.8,open:true},
+    {id:"negotiation",label:"Négociation",prob:.9,open:true},{id:"closedwon",label:"Gagné",prob:1,open:false,won:true},{id:"closedlost",label:"Perdu",prob:0,open:false,lost:true}];
+  function stage(id){ for(var i=0;i<STAGES.length;i++) if(STAGES[i].id===id) return STAGES[i]; return STAGES[0]; }
+  var OWNERS=["Camille Moreau","Yanis Berger","Clara Fontaine","Noé Lambert","Inès Roussel"];
+  var OWNER_ID={"Camille Moreau":10000001,"Yanis Berger":10000002,"Clara Fontaine":10000003,"Noé Lambert":10000004,"Inès Roussel":10000005};
+  var ME="Camille Moreau";
+  var PRIO=[["low","Low"],["medium","Medium"],["high","High"]];
+  var FCAT=[["OMIT","Non prévu"],["PIPELINE","Pipeline"],["BEST_CASE","Best case"],["COMMIT","Commit"],["CLOSED","Closed won"]];
+  var DTYPE=[["newbusiness","New Business"],["existingbusiness","Existing Business"]];
+  var WONMIN=[["Bonne communication avec le prospect","Bonne communication avec le prospect"],["Fit produit","Fit produit"],["Ancien client","Ancien client"],["Fit budget","Fit budget"]];
+  var NOGO=[["Pb niveau budget","Pb niveau budget"],["Pb niveau produit","Pb niveau produit"],["Lost face à un concurrent","Lost face à un concurrent"],["Mauvaise relation avec le buyer","Mauvaise relation avec le buyer"],["Mauvais timing","Mauvais timing"]];
+  function lab(set,v){ for(var i=0;i<set.length;i++) if(set[i][0]===v) return set[i][1]; return v||"—"; }
+
+  // Jeu de données de démonstration — entreprises, commerciaux, identifiants et montants entièrement fictifs.
+  var seed=[
+    {id:"900000000001",name:"Medicoo",amount:50000,dealstage:"presentationscheduled",closedate:"2026-07-31",owner:"Camille Moreau",next:"Relancer le sponsor",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000002",name:"Calliope",amount:36000,dealstage:"closedwon",closedate:"2026-07-01",owner:"Yanis Berger",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0,wonmin:"Fit produit",wondetails:"L'équipe a eu un bon ressenti sur le produit dès la démo."},
+    {id:"900000000003",name:"Scanly",amount:25000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:"Clara Fontaine",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000004",name:"Marketly",amount:25000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:null,next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000005",name:"Assurio",amount:25000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:"Yanis Berger",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000006",name:"BricoNext",amount:25000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:null,next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000007",name:"Paylyn",amount:25000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:"Camille Moreau",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000008",name:"Depensio",amount:25000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:"Noé Lambert",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000009",name:"Dressing Co",amount:25000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:"Noé Lambert",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000010",name:"ReNew Market",amount:25000,dealstage:"qualifiedtobuy",closedate:"2026-07-31",owner:"Yanis Berger",next:"Être au clair sur les objectifs",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000011",name:"Shiptrack",amount:25000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:"Noé Lambert",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000012",name:"Keyvault",amount:25000,dealstage:"closedwon",closedate:"2026-07-01",owner:"Clara Fontaine",next:"Attendre le retour du C-Level",priority:"medium",dealtype:null,fprob:0.94,created:"2026-07-01",numNotes:0,wonmin:"Bonne communication avec le prospect",wondetails:"Relation construite sur trois mois avec le sponsor, signature sans friction."},
+    {id:"900000000013",name:"Lunchly",amount:23000,dealstage:"closedlost",closedate:"2026-07-01",owner:"Noé Lambert",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0,nogo:"Pb niveau budget",lostdetails:"Budget gelé en cours de cycle pour raisons économiques."},
+    {id:"900000000014",name:"ReNew Market (contrat)",amount:16600,dealstage:"contractsent",closedate:null,owner:"Noé Lambert",next:"Contrat envoyé au C-level",priority:"high",dealtype:"existingbusiness",fprob:0.9,created:"2026-06-28",numNotes:0},
+    {id:"900000000015",name:"BricoNext (test plateforme)",amount:15000,dealstage:"qualifiedtobuy",closedate:"2026-07-18",owner:"Yanis Berger",next:"Faire tester la plateforme au manager",priority:"high",dealtype:"existingbusiness",fprob:1,created:"2026-06-28",numNotes:0},
+    {id:"900000000016",name:"EduNext",amount:13000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:"Inès Roussel",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000017",name:"Cardzone",amount:13000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:"Noé Lambert",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000018",name:"Medicoo (négo)",amount:10000,dealstage:"negotiation",closedate:"2026-07-02",owner:"Clara Fontaine",next:"",priority:"high",dealtype:"existingbusiness",fprob:0.96,created:"2026-06-28",numNotes:0},
+    {id:"900000000019",name:"Consulting Dressing Co",amount:10000,dealstage:"qualifiedtobuy",closedate:null,owner:null,next:"",priority:"high",dealtype:"existingbusiness",fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000020",name:"Horizon School",amount:7500,dealstage:"appointmentscheduled",closedate:"2026-07-30",owner:"Inès Roussel",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-06-30",numNotes:0},
+    {id:"900000000021",name:"Bankly",amount:5000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:"Clara Fontaine",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000022",name:"Datalyze",amount:5000,dealstage:"presentationscheduled",closedate:"2026-07-31",owner:"Inès Roussel",next:"",priority:"medium",dealtype:null,fprob:0.45,created:"2026-07-01",numNotes:0},
+    {id:"900000000023",name:"Comptalys",amount:5000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:"Clara Fontaine",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000024",name:"Medicoo (S)",amount:5000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:"Inès Roussel",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0},
+    {id:"900000000025",name:"Experio",amount:5000,dealstage:"appointmentscheduled",closedate:"2026-07-31",owner:"Yanis Berger",next:"",priority:"medium",dealtype:null,fprob:0.05,created:"2026-07-01",numNotes:0}
+  ];
+  var FIELDS=["dealstage","amount","priority","owner","next","closedate","dealtype","fprob","wonmin","nogo","wondetails","lostdetails"];
+  var original={};
+  seed.forEach(function(d){ d.flagged=false; ["wonmin","nogo","wondetails","lostdetails"].forEach(function(k){ if(d[k]===undefined) d[k]=null; }); var o={}; FIELDS.forEach(function(k){o[k]=d[k];}); original[d.id]=o; });
+  var state={ role:"sales", owner:ME, target:150000, scenario:"weighted", deals:seed, activities:[], tasks:[], detailId:null, gran:"quarter", period:"all" };
+
+  function usd(n){ if(n==null||n==="") return "—"; return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(n); }
+  function isOpen(d){ return stage(d.dealstage).open; }
+  function issues(d){ var a=[]; if(d.amount==null) a.push("montant"); if(!d.owner) a.push("propriétaire");
+    if(isOpen(d)){ if(!d.next) a.push("next step"); if(d.closedate==null) a.push("date manquante"); else if(daysTo(d.closedate)<0) a.push("date dépassée"); } return a; }
+  function crit(d){ var is=issues(d); return is.indexOf("propriétaire")>=0||is.indexOf("date manquante")>=0||is.indexOf("date dépassée")>=0; }
+  function severity(d){ var is=issues(d);
+    if(is.indexOf("propriétaire")>=0) return {k:"risk",t:"Aucun propriétaire"};
+    if(is.indexOf("date manquante")>=0) return {k:"risk",t:"Date de clôture absente"};
+    if(is.indexOf("date dépassée")>=0) return {k:"risk",t:"Clôture dépassée de "+Math.abs(daysTo(d.closedate))+" j"};
+    if(is.indexOf("montant")>=0) return {k:"warn",t:"Montant manquant"};
+    if(is.indexOf("next step")>=0) return {k:"warn",t:"Pas de prochaine action"};
+    return {k:"won",t:"À jour"}; }
+  function pScore(d){ if(!isOpen(d)) return 0; var base=(d.amount||0)*stage(d.dealstage).prob,m=1,is=issues(d);
+    if(is.indexOf("date dépassée")>=0||is.indexOf("date manquante")>=0) m*=1.6; if(is.indexOf("next step")>=0) m+=0.3; if(d.flagged) m*=1.7; if(d.priority==="high") m*=1.25; return base*m; }
+  var MN=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+  function periodKey(iso,g){ if(!iso) return null; var d=new Date(iso+"T00:00:00"),y=d.getFullYear();
+    if(g==="year") return {k:""+y,l:""+y};
+    if(g==="quarter"){ var q=Math.floor(d.getMonth()/3)+1; return {k:y+"-Q"+q,l:"T"+q+" "+y}; }
+    return {k:y+"-"+(d.getMonth()+1<10?"0":"")+(d.getMonth()+1),l:MN[d.getMonth()]+" "+y}; }
+  function availablePeriods(g){ var seen={},out=[]; state.deals.forEach(function(d){var p=periodKey(d.closedate,g); if(p&&!seen[p.k]){seen[p.k]=1;out.push(p);}}); out.sort(function(a,b){return a.k<b.k?-1:1;}); return out; }
+  function base(){ if(state.period==="all") return state.deals; var g=state.gran,pk=state.period; return state.deals.filter(function(d){var p=periodKey(d.closedate,g); return p&&p.k===pk;}); }
+  function scopeDeals(){ return state.role==="sales" ? base().filter(function(d){return d.owner===state.owner;}) : base(); }
+  function metrics(ds){ var booked=0,weighted=0,commit=0,open=0,won=0,lost=0,clean=0;
+    ds.forEach(function(d){var s=stage(d.dealstage);
+      if(s.won){booked+=d.amount||0;won++;}else if(s.lost){lost++;}
+      else{open++;weighted+=(d.amount||0)*s.prob; if(d.dealstage==="contractsent"||d.dealstage==="negotiation") commit+=d.amount||0; if(issues(d).length===0) clean++;}});
+    var dec=won+lost; return {booked:booked,weighted:weighted,commit:commit,open:open,won:won,lost:lost,win:dec?Math.round(won/dec*100):0,health:open?Math.round(clean/open*100):100}; }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+  var FLABEL={dealstage:"Étape",next:"Action",closedate:"Clôture",amount:"Montant",owner:"Propriétaire",priority:"Priorité",dealtype:"Type",fprob:"Proba forecast",wonmin:"Motif (gain)",nogo:"Motif no-go",wondetails:"Détails gain",lostdetails:"Détails perte"};
+  var HPROP={dealstage:"dealstage",next:"hs_next_step",closedate:"closedate",amount:"amount",owner:"hubspot_owner_id",priority:"hs_priority",dealtype:"dealtype",fprob:"hs_forecast_probability",wonmin:"raison_du_won__minim_",nogo:"raison_no_go__minim_",wondetails:"raison_du_won__en_details_",lostdetails:"raison_du_lost__en_details_"};
+  function disp(key,v){ if(v==null||v==="") return "—";
+    if(key==="dealstage") return stage(v).label; if(key==="amount") return usd(v); if(key==="priority") return lab(PRIO,v);
+    if(key==="dealtype") return lab(DTYPE,v); if(key==="fprob") return Math.round(v*100)+" %"; return v; }
+
+  function changeset(){ var out=[]; state.deals.forEach(function(d){ var o=original[d.id],fl=[];
+    FIELDS.forEach(function(k){ if((d[k]==null?"":d[k])!==(o[k]==null?"":o[k])) fl.push({key:k,from:o[k],to:d[k]}); }); if(fl.length) out.push({id:d.id,name:d.name,fields:fl}); }); return out; }
+  function changeCount(){ return changeset().reduce(function(a,c){return a+c.fields.length;},0)+state.activities.length+state.tasks.length; }
+  function exportJSON(){ var updates=changeset().map(function(c){ var p={}; c.fields.forEach(function(f){
+      p[HPROP[f.key]] = f.key==="owner"?(f.to?OWNER_ID[f.to]:null):(f.key==="amount"?(f.to==null?null:String(f.to)):(f.key==="fprob"?(f.to==null?null:String(f.to)):(f.to||null))); });
+    return {dealId:c.id,dealname:c.name,properties:p}; });
+    return JSON.stringify({updates:updates,
+      activities:state.activities.map(function(a){return {dealId:a.id,dealname:a.name,note:a.note};}),
+      tasks:state.tasks.map(function(t){return {dealId:t.id,dealname:t.name,subject:t.subject,dueDate:t.due,type:t.type,priority:t.priority};})},null,2); }
+
+  // control builders
+  function sel(action,id,set,cur,ph){ return '<select data-action="'+action+'" data-id="'+id+'">'+(ph!==undefined?'<option value=""'+(!cur?" selected":"")+'>'+ph+'</option>':"")+set.map(function(o){return '<option value="'+esc(o[0])+'"'+(cur===o[0]?" selected":"")+'>'+esc(o[1])+'</option>';}).join("")+'</select>'; }
+  function priSelect(d){ return sel("priority",d.id,PRIO,d.priority,"—"); }
+  function ownerSelect(d){ return '<select data-action="owner" data-id="'+d.id+'" class="'+(!d.owner?"needs":"")+'"><option value=""'+(!d.owner?" selected":"")+'>(non attribué)</option>'+OWNERS.map(function(o){return "<option"+(o===d.owner?" selected":"")+">"+esc(o)+"</option>";}).join("")+'</select>'; }
+  function priTag(v){ return v?'<span class="pri '+v+'"><span class="dot"></span>'+lab(PRIO,v)+'</span>':''; }
+
+  var main=document.getElementById("main");
+  function renderCtrls(){ var c=document.getElementById("ctrls"); if(!c) return;
+    var gs=[["month","Mois"],["quarter","Trimestre"],["year","Année"]];
+    var seg=gs.map(function(g){return '<button class="segb'+(state.gran===g[0]?" on":"")+'" data-action="gran" data-id="'+g[0]+'">'+g[1]+'</button>';}).join("");
+    var periods=availablePeriods(state.gran);
+    if(state.period!=="all" && !periods.some(function(p){return p.k===state.period;})) state.period="all";
+    var opts='<option value="all"'+(state.period==="all"?" selected":"")+'>Toutes les périodes</option>'+periods.map(function(p){return '<option value="'+p.k+'"'+(state.period===p.k?" selected":"")+'>'+esc(p.l)+'</option>';}).join("");
+    c.innerHTML='<span class="cl">Granularité</span><div class="seg">'+seg+'</div><span class="cl">Plage (clôture)</span><select data-action="period">'+opts+'</select><span class="cn">'+base().length+' deals considérés</span>'; }
+  function renderHeader(){ var s=document.getElementById("ownerSel");
+    if(!s.options.length) s.innerHTML=OWNERS.map(function(o){return '<option>'+esc(o)+'</option>';}).join("");
+    s.value=state.owner; document.getElementById("av").textContent=state.owner.charAt(0);
+    var n=changeCount(); document.getElementById("chcnt").textContent=n; document.getElementById("chbtn").classList.toggle("active",n>0); }
+  function renderStrip(){ document.body.dataset.role=state.role;
+    var all=metrics(base()),mine=metrics(scopeDeals()),strip=document.getElementById("strip");
+    var fore=state.scenario==="commit"?all.commit:all.weighted,gap=(all.booked+fore)-state.target;
+    if(state.role==="sales") strip.innerHTML=kpi("Pipeline pondéré",usd(mine.weighted),mine.open+" ouverts")+kpi("Réservé",usd(mine.booked),mine.won+" gagnés","pos")+kpi("À traiter",nPrio(),"actions en attente",nPrio()>0?"war":"pos")+kpi("Données propres",mine.health+" %",issuesCount(scopeDeals())+" à corriger",mine.health<100?"war":"pos");
+    else if(state.role==="admin") strip.innerHTML=kpi("Santé des données",all.health+" %",issuesCount(base())+" anomalies",all.health<50?"neg":all.health<100?"war":"pos")+kpi("Deals ouverts",all.open,OWNERS.length+" commerciaux")+kpi("Dates à recaler",dateProblems(),"ouverts hors délai",dateProblems()>0?"neg":"pos")+kpi("Sans propriétaire",noOwner(),"deals orphelins",noOwner()>0?"neg":"pos");
+    else strip.innerHTML=kpi("Réservé",usd(all.booked),all.won+" gagnés","pos")+kpi("Prévision "+(state.scenario==="commit"?"engagée":"pondérée"),usd(fore),"pipeline ouvert")+kpi("Objectif",usd(state.target),(gap>=0?"atteint ":"écart ")+usd(Math.abs(gap)),gap>=0?"pos":"neg")+kpi("Taux de gain",all.win+" %",all.won+"G / "+all.lost+"P"); }
+  function kpi(l,v,s,c){ return '<div class="kpi"><div class="lab">'+l+'</div><div class="val num">'+v+'</div><div class="sub '+(c||"")+'">'+s+'</div></div>'; }
+  function nPrio(){ return scopeDeals().filter(function(d){return isOpen(d)&&(issues(d).length>0||d.flagged);}).length; }
+  function issuesCount(ds){ var n=0; ds.forEach(function(d){n+=issues(d).length;}); return n; }
+  function dateProblems(){ return base().filter(function(d){return isOpen(d)&&(d.closedate==null||daysTo(d.closedate)<0);}).length; }
+  function noOwner(){ return base().filter(function(d){return !d.owner;}).length; }
+
+  function render(){ renderHeader(); renderCtrls(); renderStrip();
+    main.innerHTML=state.role==="sales"?viewSales():state.role==="admin"?viewAdmin():viewCEO();
+    document.querySelectorAll('nav button').forEach(function(b){ b.setAttribute("aria-selected",b.dataset.id===state.role); });
+    if(document.getElementById("modal").classList.contains("on")) renderModal();
+    if(state.detailId) renderDrawer(); }
+
+  function fixControl(d){ var is=issues(d);
+    if(is.indexOf("next step")>=0) return '<input class="cell needs" data-action="next" data-id="'+d.id+'" placeholder="définir la prochaine action">';
+    if(is.indexOf("date manquante")>=0||is.indexOf("date dépassée")>=0) return '<input type="date" class="cell needs" data-action="date" data-id="'+d.id+'" value="'+(d.closedate||"")+'">';
+    if(is.indexOf("montant")>=0) return '<input type="number" class="cell needs" style="min-width:120px" data-action="amount" data-id="'+d.id+'" placeholder="montant $">'; return ''; }
+
+  function viewSales(){
+    var mine=scopeDeals(),open=mine.filter(isOpen),m=metrics(mine);
+    var attn=open.filter(function(d){return issues(d).length>0||d.flagged;}).sort(function(a,b){return pScore(b)-pScore(a);});
+    var focusT,focusD,cta='';
+    if(open.length===0){focusT="Aucun deal ouvert sur ce portefeuille";focusD="Change de commercial en haut à droite.";}
+    else if(attn.length===0){focusT="Pipeline au vert";focusD=open.length+" deals ouverts, tous à jour.";}
+    else{var t=attn[0];focusT=attn.length+" deal"+(attn.length>1?"s":"")+" demandent une action";focusD="Commence par "+t.name+" ("+usd(t.amount)+"), "+severity(t).t.toLowerCase()+".";cta='<button class="open" data-action="detail" data-id="'+t.id+'">Ouvrir la fiche</button>';}
+    var focus='<div class="focus"><div class="acc"></div><div class="txt"><div class="t">'+esc(focusT)+'</div><div class="d">'+esc(focusD)+'</div></div>'+cta+'</div>';
+    var pq=attn.slice(0,6).map(function(d){var s=severity(d),fx=fixControl(d);
+      return '<div class="pqi"><div class="top"><button class="co" data-action="detail" data-id="'+d.id+'">'+(d.flagged?'★ ':'')+esc(d.name)+'</button> '+priTag(d.priority)+' <span class="chip">'+stage(d.dealstage).label+'</span> <span class="amt num">'+usd(d.amount)+'</span></div>'+
+        '<div class="right"><button class="btn go" data-action="advance" data-id="'+d.id+'">Avancer</button></div>'+
+        '<div class="reason"><span class="pill '+s.k+'">'+s.t+'</span></div>'+(fx?'<div class="fixrow">'+fx+'</div>':'')+
+        '<div class="fixrow"><input class="cell" style="min-width:230px;border-style:solid" data-action="note" data-id="'+d.id+'" placeholder="+ note / activité (ex. appel passé au décideur)"></div></div>';
+    }).join("")||'<div class="empty">Rien à traiter. Beau travail.</div>';
+    var more=attn.length>6?'<div class="empty">+ '+(attn.length-6)+' autres dans le pipeline ci-dessous</div>':'';
+    var byStage=STAGES.filter(function(s){return s.open;}).map(function(s){return {s:s,v:open.filter(function(d){return d.dealstage===s.id;}).reduce(function(a,d){return a+(d.amount||0);},0),n:open.filter(function(d){return d.dealstage===s.id;}).length};});
+    var maxv=Math.max.apply(null,byStage.map(function(x){return x.v;}).concat([1]));
+    var funnel=byStage.map(function(x){return '<div class="frow"><span>'+x.s.label+'</span><div class="bar" style="width:'+Math.max(x.v/maxv*100,4)+'%"></div><span class="c">'+usd(x.v)+' ('+x.n+')'+'</span></div>';}).join("");
+    var rows=open.sort(function(a,b){return pScore(b)-pScore(a);}).map(rowSales).join("")||'<tr><td colspan="8"><div class="empty">Aucun deal ouvert.</div></td></tr>';
+    return focus+
+      '<div class="grid2"><div class="panel"><div class="phead"><h3>File de priorités</h3><span class="n">'+attn.length+' à traiter</span></div><div class="pq">'+pq+more+'</div></div>'+
+      '<div class="panel"><div class="phead"><h3>Valeur par étape</h3></div><div class="funnel">'+funnel+'</div>'+
+        '<div class="stats"><div class="s"><div class="k">Pondéré</div><div class="v num">'+usd(m.weighted)+'</div></div><div class="s"><div class="k">Best case</div><div class="v num">'+usd(open.reduce(function(a,d){return a+(d.amount||0);},0))+'</div></div><div class="s"><div class="k">Gagnés</div><div class="v num pos">'+usd(m.booked)+'</div></div></div></div></div>'+
+      '<div class="panel" style="margin-top:14px"><div class="phead"><h3>Tout le pipeline ouvert</h3><span class="n">nom → fiche détail · champs éditables en ligne</span></div>'+
+      '<div class="scroll"><table><thead><tr><th>Deal</th><th>Montant</th><th>Étape</th><th>Priorité</th><th>Propriétaire</th><th>Prochaine action</th><th>Clôture</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+  }
+  function rowSales(d){ var opts=STAGES.map(function(s){return '<option value="'+s.id+'"'+(s.id===d.dealstage?" selected":"")+'>'+s.label+'</option>';}).join("");
+    var over=d.closedate==null||daysTo(d.closedate)<0,cls=crit(d)?"crit":(issues(d).length?"attn":"");
+    return '<tr class="'+cls+'"><td><button class="co" data-action="detail" data-id="'+d.id+'">'+(d.flagged?'★ ':'')+esc(d.name)+'</button><br><a class="hs" href="'+REC(d.id)+'" target="_blank" rel="noopener">Voir dans le CRM</a></td>'+
+      '<td><input type="number" class="cell'+(d.amount==null?' needs':'')+'" style="min-width:104px" data-action="amount" data-id="'+d.id+'" value="'+(d.amount==null?"":d.amount)+'" placeholder="montant"></td>'+
+      '<td><select data-action="stage" data-id="'+d.id+'">'+opts+'</select></td><td>'+priSelect(d)+'</td><td>'+ownerSelect(d)+'</td>'+
+      '<td><input class="cell'+(d.next?'':' needs')+'" data-action="next" data-id="'+d.id+'" value="'+esc(d.next)+'" placeholder="définir une action"></td>'+
+      '<td><input type="date" class="cell'+(over?' needs':'')+'" data-action="date" data-id="'+d.id+'" value="'+(d.closedate||"")+'"></td>'+
+      '<td><button class="star'+(d.flagged?' on':'')+'" title="Priorité direction" data-action="flag" data-id="'+d.id+'">★</button></td></tr>'; }
+
+  function viewAdmin(){
+    var broken=base().filter(function(d){return issues(d).length>0;}).sort(function(a,b){return (b.amount||0)-(a.amount||0);});
+    var list=broken.length?broken.map(rowIssue).join(""):'<div class="empty">Aucune anomalie. Pipeline propre.</div>';
+    var byOwner=OWNERS.map(function(o){var ds=base().filter(function(d){return d.owner===o;}),m=metrics(ds);
+      return '<div class="frow"><span>'+esc(o.split(" ")[0])+'</span><div class="bar" style="width:'+Math.max(m.health,4)+'%;background:'+(m.health<50?'var(--risk)':m.health<100?'var(--warn)':'var(--won)')+'"></div><span class="c">'+m.health+'%</span></div>';}).join("");
+    return '<p class="lead">RevOps</p><p class="sub">Les anomalies qui faussent le forecast, triées par montant. Corrige en place, puis exporte le lot. Nom → fiche détail.</p>'+
+      '<div class="grid2b"><div class="panel"><div class="phead"><h3>Anomalies à corriger</h3><span class="n">'+broken.length+' deals</span></div>'+list+'</div>'+
+      '<div class="panel"><div class="phead"><h3>Hygiène par commercial</h3></div><div class="funnel">'+byOwner+'</div><div class="phead" style="border-top:1px solid var(--line2)"><h3>Feuille de route</h3></div><div class="road">'+roadmap(broken)+'</div></div></div>'; }
+  function rowIssue(d){ var is=issues(d),ownerOpts='<option value=""'+(!d.owner?" selected":"")+'>(non attribué)</option>'+OWNERS.map(function(o){return '<option'+(o===d.owner?" selected":"")+'>'+esc(o)+'</option>';}).join("");
+    var fix=""; if(is.indexOf("propriétaire")>=0) fix='';
+    else if(is.indexOf("montant")>=0) fix='<input type="number" class="cell needs" style="min-width:120px" data-action="amount" data-id="'+d.id+'" placeholder="montant $">';
+    else if(is.indexOf("date manquante")>=0||is.indexOf("date dépassée")>=0) fix='<input type="date" class="cell needs" data-action="date" data-id="'+d.id+'" value="'+(d.closedate||"")+'">';
+    else if(is.indexOf("next step")>=0) fix='<input class="cell needs" data-action="next" data-id="'+d.id+'" placeholder="prochaine action">';
+    return '<div class="issue"><button class="co" data-action="detail" data-id="'+d.id+'">'+esc(d.name)+'</button>'+
+      is.map(function(x){return '<span class="pill '+(x==="date dépassée"||x==="date manquante"||x==="propriétaire"?"risk":"warn")+'">'+x+'</span>';}).join(" ")+
+      '<span class="fix"><select class="'+(!d.owner?'needs':'')+'" data-action="owner" data-id="'+d.id+'">'+ownerOpts+'</select>'+fix+'</span></div>'; }
+  function roadmap(broken){ var orphan=broken.filter(function(d){return !d.owner;}).length,dates=base().filter(function(d){return isOpen(d)&&(d.closedate==null||daysTo(d.closedate)<0);}).length,noamt=broken.filter(function(d){return d.amount==null;}).length,nonext=broken.filter(function(d){return isOpen(d)&&!d.next;}).length,s=[];
+    if(orphan) s.push(["Attribuer "+orphan+" deal"+(orphan>1?"s":"")+" sans propriétaire","Sans owner, ces deals n’apparaissent dans aucun portefeuille."]);
+    if(dates) s.push(["Recaler "+dates+" date"+(dates>1?"s":"")+" de clôture","Clôtures absentes ou passées : forecast faussé."]);
+    if(noamt) s.push(["Compléter "+noamt+" montant"+(noamt>1?"s":""),"Un deal sans montant pèse zéro dans la prévision."]);
+    if(nonext) s.push(["Définir une action sur "+nonext+" deal"+(nonext>1?"s":""),"Pas de prochaine étape : deals qui dorment."]);
+    if(!s.length) s.push(["Rien à faire","Toutes les données clés sont renseignées."]);
+    return s.map(function(x){return '<div class="step"><span class="i"></span><div><div class="t">'+x[0]+'</div><div class="d">'+x[1]+'</div></div></div>';}).join(""); }
+
+  function viewCEO(){ var all=metrics(base()),fore=state.scenario==="commit"?all.commit:all.weighted;
+    var proj=all.booked+fore,pct=Math.min(Math.round(proj/state.target*100),140),gap=proj-state.target,open=base().filter(isOpen);
+    var maxv=Math.max.apply(null,STAGES.filter(function(s){return s.open;}).map(function(s){return open.filter(function(d){return d.dealstage===s.id;}).reduce(function(a,d){return a+(d.amount||0);},0);}).concat([1]));
+    var funnel=STAGES.filter(function(s){return s.open;}).map(function(s){var ds=open.filter(function(d){return d.dealstage===s.id;}),v=ds.reduce(function(a,d){return a+(d.amount||0);},0);
+      return '<div class="frow"><span>'+s.label+'</span><div class="bar" style="width:'+Math.max(v/maxv*100,4)+'%"></div><span class="c">'+usd(v)+' ('+ds.length+')'+'</span></div>';}).join("");
+    var risk=base().filter(function(d){return isOpen(d)&&(d.closedate==null||daysTo(d.closedate)<0);}).sort(function(a,b){return (b.amount||0)-(a.amount||0);}).slice(0,5);
+    var riskList=risk.length?risk.map(function(d){var l=d.closedate==null?"date absente":Math.abs(daysTo(d.closedate))+" j de retard";
+      return '<div class="issue"><button class="co" data-action="detail" data-id="'+d.id+'">'+esc(d.name)+'</button><span class="pill risk">'+l+'</span><span class="amt num" style="margin-left:auto">'+usd(d.amount)+'</span><button class="star'+(d.flagged?' on':'')+'" data-action="flag" data-id="'+d.id+'">★</button></div>';}).join(""):'<div class="empty">Aucun gros deal en retard.</div>';
+    return '<p class="lead">Direction</p><p class="sub">Une lecture revenue du même pipeline. Règle l’objectif et le scénario : commerciaux et RevOps voient l’écart bouger.</p>'+
+      '<div class="grid2b"><div class="panel"><div class="phead"><h3>Atterrissage</h3><span class="act"><button class="ic" data-action="scenario">'+(state.scenario==="commit"?"Scénario engagé":"Scénario pondéré")+'</button></span></div>'+
+      '<div class="gauge"><div class="track"><div class="fill" style="width:'+Math.min(pct,100)+'%;background:'+(gap>=0?'var(--won)':'var(--accent)')+'"></div></div><div class="gmeta"><span>Projeté '+usd(proj)+'</span><span class="'+(gap>=0?'pos':'neg')+'">'+(gap>=0?'+':'')+usd(gap)+'</span></div>'+
+      '<div style="margin-top:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="d" style="color:var(--muted);font-size:12.5px">Objectif</span><input type="number" step="10000" data-action="target" value="'+state.target+'" style="width:140px"><span class="d" style="color:var(--muted);font-size:12.5px">Réservé '+usd(all.booked)+' + prévision '+usd(fore)+'</span></div></div></div>'+
+      '<div class="panel"><div class="phead"><h3>Répartition du pipeline</h3><span class="n">par étape</span></div><div class="funnel">'+funnel+'</div></div></div>'+
+      '<div class="panel" style="margin-top:14px"><div class="phead"><h3>Gros deals à sécuriser</h3><span class="n">nom → fiche détail</span></div>'+riskList+'</div>'; }
+
+  // ---- detail drawer ----
+  function drow(k,v){ return '<div class="drow"><span class="dk">'+k+'</span><span class="dv">'+v+'</span></div>'; }
+  function droRO(k,v){ return '<div class="drow ro"><span class="dk">'+k+'</span><span class="dv">'+v+'</span></div>'; }
+  function renderDrawer(){ var d=null; for(var i=0;i<state.deals.length;i++) if(state.deals[i].id===state.detailId) d=state.deals[i];
+    var el=document.getElementById("drawer"); if(!d){ el.innerHTML=""; return; }
+    var s=stage(d.dealstage), weighted=(d.amount||0)*s.prob, closed=!s.open;
+    el.innerHTML=
+      '<div class="dhead"><div class="dt"><div class="dname">'+esc(d.name)+'</div><div class="dmeta">'+usd(d.amount)+' <span class="chip">'+s.label+'</span> '+priTag(d.priority)+'</div></div><button class="x" data-action="closeDetail" aria-label="Fermer">×</button></div>'+
+      '<div class="dbody">'+
+        '<div class="dsec"><h4>Commercial</h4>'+
+          drow("Montant",'<input type="number" data-action="amount" data-id="'+d.id+'" value="'+(d.amount==null?"":d.amount)+'" placeholder="montant $">')+
+          drow("Étape",sel("stage",d.id,STAGES.map(function(x){return [x.id,x.label];}),d.dealstage))+
+          drow("Priorité",sel("priority",d.id,PRIO,d.priority,"—"))+
+          drow("Propriétaire",ownerSelect(d))+
+          drow("Clôture",'<input type="date" data-action="date" data-id="'+d.id+'" value="'+(d.closedate||"")+'">')+
+          drow("Prochaine action",'<input data-action="next" data-id="'+d.id+'" value="'+esc(d.next)+'" placeholder="prochaine action">')+
+        '</div><div class="dsep"></div>'+
+        '<div class="dsec"><h4>Prévision</h4>'+
+          drow("Type de deal",sel("dealtype",d.id,DTYPE,d.dealtype,"—"))+
+          drow("Proba forecast",'<input type="number" min="0" max="100" data-action="fprob" data-id="'+d.id+'" value="'+(d.fprob==null?"":Math.round(d.fprob*100))+'" placeholder="%">')+
+          droRO("Proba d’étape",Math.round(s.prob*100)+" %")+
+          droRO("Montant pondéré",usd(weighted))+
+        '</div><div class="dsep"></div>'+
+        '<div class="dsec"><h4>Clôture &amp; motifs</h4>'+
+          drow("Motif (gain)",sel("wonmin",d.id,WONMIN,d.wonmin,"—"))+
+          drow("Motif no-go",sel("nogo",d.id,NOGO,d.nogo,"—"))+
+          drow("Détails gain",'<textarea data-action="wondetails" data-id="'+d.id+'" placeholder="détails...">'+esc(d.wondetails)+'</textarea>')+
+          drow("Détails perte",'<textarea data-action="lostdetails" data-id="'+d.id+'" placeholder="détails...">'+esc(d.lostdetails)+'</textarea>')+
+        '</div><div class="dsep"></div>'+
+        '<div class="dsec"><h4>Activité</h4>'+
+          droRO("Créé le",d.created||"—")+
+          droRO("Activités loguées",d.numNotes+(state.activities.filter(function(a){return a.id===d.id;}).length?" (+"+state.activities.filter(function(a){return a.id===d.id;}).length+" à envoyer)":""))+
+        '<div class="dnote"><input data-action="note" data-id="'+d.id+'" placeholder="+ note / activité (ex. appel passé)" style="width:100%"></div>'+
+        '</div>'+
+        "<div class=\"dsep\"></div><div class=\"dsec\"><h4>Nouvelle tâche</h4>"+
+        drow("Objet",'<input id="tk_subject" value="'+esc(d.next||"")+'" placeholder="objet de la tâche">')+
+        drow("Échéance",'<input type="date" id="tk_due">')+
+        drow("Type",'<select id="tk_type"><option value="TODO">À faire</option><option value="CALL">Appel</option><option value="EMAIL">Email</option><option value="MEETING">Réunion</option></select>')+
+        drow("Priorité",'<select id="tk_prio"><option value="NONE">Aucune</option><option value="LOW">Basse</option><option value="MEDIUM">Moyenne</option><option value="HIGH">Haute</option></select>')+
+        '<div class="dnote"><button class="btn go" data-action="createTask" data-id="'+d.id+'">Créer la tâche</button> '+(state.tasks.filter(function(t){return t.id===d.id;}).length?'<span class="pill flag" style="margin-left:8px">'+state.tasks.filter(function(t){return t.id===d.id;}).length+' au lot</span>':'')+'</div>'+
+        "</div>"+
+        '<div class="dsec"><a class="open" href="'+REC(d.id)+'" target="_blank" rel="noopener">Ouvrir la fiche dans le CRM</a></div>'+
+      '</div>'; }
+  function openDetail(id){ state.detailId=id; renderDrawer(); document.getElementById("backdrop").classList.add("on"); document.getElementById("drawer").classList.add("on"); }
+
+  function renderModal(){ var b=document.getElementById("mbody"),cs=changeset();
+    if(!cs.length && !state.activities.length && !state.tasks.length){ b.innerHTML='<div class="empty">Aucune modification en attente. Édite un champ, logge une note ou crée une tâche et ça s’accumule ici.</div>'; return; }
+    var html=cs.map(function(c){ return c.fields.map(function(f){
+      return '<div class="ch"><span class="co">'+esc(c.name)+'</span><span class="fld">'+FLABEL[f.key]+'</span><span class="diff">'+esc(disp(f.key,f.from))+' <span>→</span> <span class="to">'+esc(disp(f.key,f.to))+'</span></span><button class="rm" data-action="revert" data-id="'+c.id+'" data-key="'+f.key+'">Annuler</button></div>';
+    }).join(""); }).join("");
+    html+=state.activities.map(function(a,i){ return '<div class="ch"><span class="co">'+esc(a.name)+'</span><span class="fld">Note</span><span class="diff"><span class="to">'+esc(a.note)+'</span></span><button class="rm" data-action="rmact" data-idx="'+i+'">Retirer</button></div>'; }).join("");
+    html+=state.tasks.map(function(t,i){ return '<div class="ch"><span class="co">'+esc(t.name)+'</span><span class="fld">Tâche</span><span class="diff"><span class="to">'+esc(t.subject)+'</span>'+(t.due?' <span>· échéance '+t.due+'</span>':'')+'</span><button class="rm" data-action="rmtask" data-idx="'+i+'">Retirer</button></div>'; }).join("");
+    b.innerHTML=html; }
+  function openModal(){ document.getElementById("backdrop").classList.add("on"); document.getElementById("modal").classList.add("on"); renderModal(); }
+  function closeOverlays(){ document.getElementById("backdrop").classList.remove("on"); document.getElementById("modal").classList.remove("on"); document.getElementById("drawer").classList.remove("on"); state.detailId=null; }
+  function copyText(t){ function ok(){toast("Lot copié dans le presse-papier");} function fb(){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){toast("Copie impossible");}document.body.removeChild(ta);} if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok,fb); else fb(); }
+
+  function toast(m){ var t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove("on");},1800); }
+  function find(id){ for(var i=0;i<state.deals.length;i++) if(state.deals[i].id===id) return state.deals[i]; }
+  function mutate(msg){ render(); if(msg) toast(msg); }
+
+  document.getElementById("ownerSel").addEventListener("change",function(){ state.owner=this.value; if(state.role!=="sales") state.role="sales"; mutate("Portefeuille de "+this.value.split(" ")[0]); });
+  document.getElementById("chbtn").addEventListener("click",openModal);
+  document.getElementById("mx").addEventListener("click",closeOverlays);
+  document.getElementById("backdrop").addEventListener("click",closeOverlays);
+  document.getElementById("clearAll").addEventListener("click",function(){ state.deals.forEach(function(d){var o=original[d.id];FIELDS.forEach(function(k){d[k]=o[k];});}); state.activities=[]; state.tasks=[]; render(); toast("Modifications effacées"); });
+  document.getElementById("copyAll").addEventListener("click",function(){ if(!changeCount()){toast("Rien à copier");return;} copyText(exportJSON()); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeOverlays(); });
+
+  document.addEventListener("click",function(e){ var el=e.target.closest("[data-action]"); if(!el) return;
+    var a=el.dataset.action,d=el.dataset.id?find(el.dataset.id):null;
+    if(a==="role"){ state.role=el.dataset.id; render(); }
+    else if(a==="gran"){ state.gran=el.dataset.id; state.period="all"; render(); }
+    else if(a==="detail"&&d){ openDetail(d.id); }
+    else if(a==="createTask"&&d){ var dr=document.getElementById("drawer"); var subj=(dr.querySelector("#tk_subject")||{}).value; subj=(subj||"").trim(); if(!subj){ toast("Donne un objet à la tâche"); return; } var due=(dr.querySelector("#tk_due")||{}).value||null; var tp=(dr.querySelector("#tk_type")||{}).value||"TODO"; var pr=(dr.querySelector("#tk_prio")||{}).value||"NONE"; state.tasks.push({id:d.id,name:d.name,subject:subj,due:due,type:tp,priority:pr}); mutate("Tâche ajoutée au lot"); }
+    else if(a==="closeDetail"){ closeOverlays(); }
+    else if(a==="advance"&&d){ var i=STAGES.findIndex(function(s){return s.id===d.dealstage;}),nx=STAGES[i+1]; if(nx&&stage(d.dealstage).open){ d.dealstage=nx.id; mutate(d.name+" → "+nx.label); } }
+    else if(a==="flag"&&d){ d.flagged=!d.flagged; mutate(d.flagged?d.name+" suivie":"Suivi retiré"); }
+    else if(a==="scenario"){ state.scenario=state.scenario==="commit"?"weighted":"commit"; mutate("Scénario "+(state.scenario==="commit"?"engagé":"pondéré")); }
+    else if(a==="revert"&&d){ d[el.dataset.key]=original[d.id][el.dataset.key]; render(); }
+    else if(a==="rmact"){ state.activities.splice(+el.dataset.idx,1); render(); }
+    else if(a==="rmtask"){ state.tasks.splice(+el.dataset.idx,1); render(); }
+  });
+  document.addEventListener("change",function(e){ var el=e.target.closest("[data-action]"); if(!el) return;
+    var a=el.dataset.action,d=el.dataset.id?find(el.dataset.id):null;
+    if(a==="stage"&&d){ d.dealstage=el.value; mutate(d.name+" → "+stage(el.value).label); }
+    else if(a==="next"&&d){ d.next=el.value.trim(); mutate("Action mise à jour"); }
+    else if(a==="date"&&d){ d.closedate=el.value||null; mutate("Date mise à jour"); }
+    else if(a==="amount"&&d){ d.amount=el.value?+el.value:null; mutate("Montant mis à jour"); }
+    else if(a==="owner"&&d){ d.owner=el.value||null; mutate(el.value?"Attribué à "+el.value.split(" ")[0]:"Propriétaire retiré"); }
+    else if(a==="priority"&&d){ d.priority=el.value||null; mutate(el.value?"Priorité "+lab(PRIO,el.value):"Priorité retirée"); }
+    else if(a==="dealtype"&&d){ d.dealtype=el.value||null; mutate("Type mis à jour"); }
+    else if(a==="fprob"&&d){ d.fprob=el.value===""?null:(+el.value/100); mutate("Proba forecast mise à jour"); }
+    else if(a==="wonmin"&&d){ d.wonmin=el.value||null; mutate("Motif mis à jour"); }
+    else if(a==="nogo"&&d){ d.nogo=el.value||null; mutate("Motif no-go mis à jour"); }
+    else if(a==="wondetails"&&d){ d.wondetails=el.value.trim(); mutate("Détails gain mis à jour"); }
+    else if(a==="lostdetails"&&d){ d.lostdetails=el.value.trim(); mutate("Détails perte mis à jour"); }
+    else if(a==="note"&&d){ var v=el.value.trim(); if(v){ state.activities.push({id:d.id,name:d.name,note:v}); el.value=""; mutate("Note ajoutée au lot"); } }
+    else if(a==="period"){ state.period=el.value; render(); }
+    else if(a==="target"){ state.target=+el.value||0; mutate("Objectif mis à jour"); }
+  });
+
+  document.getElementById("foot").innerHTML='<strong>Démo — toutes les données sont fictives</strong> : entreprises, commerciaux, identifiants, montants et portail CRM sont inventés. 25 deals, USD. Clic sur un nom = fiche détail avec les champs d’un pipeline CRM type (<code>hs_priority</code>, <code>dealtype</code>, <code>hs_forecast_probability</code>, motifs gain/perte, activité). La barre du haut choisit la granularité (mois, trimestre, année) et la plage de clôture considérée, appliquées à toutes les vues. Éditions de champs, notes et tâches s’accumulent dans « Modifications » et s’exportent en lot (<code>updates</code> + <code>activities</code> + <code>tasks</code>) pour une application en masse avec validation humaine.';
+  render();
+})();
+</script>
+</body>
+</html>
